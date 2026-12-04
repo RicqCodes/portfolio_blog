@@ -1,18 +1,29 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { usePosts, useDeletePost } from '@/hooks/usePosts';
 import Layout from '@/components/Layout/Layout';
 import Modal from '@/components/Common/Modal';
 import LoadingSpinner from '@/components/Common/LoadingSpinner';
+import StatusBadge from '@/components/Common/StatusBadge';
+import type { PostFilter } from '@/types/post.types';
 import { Eye, Edit, Trash2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 
+const VIEWS: { key: string; label: string; filter: PostFilter }[] = [
+  { key: 'all', label: 'Everything', filter: {} },
+  { key: 'post', label: 'Logbook', filter: { kind: 'post' } },
+  { key: 'case-study', label: 'Case studies', filter: { kind: 'case-study' } },
+  { key: 'draft', label: 'Drafts', filter: { status: 'draft' } },
+];
+
 export default function PostList() {
+  const [params, setParams] = useSearchParams();
+  const view = VIEWS.find((v) => v.key === (params.get('kind') ?? params.get('view'))) ?? VIEWS[0];
   const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+  const limit = 10;
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<number | null>(null);
 
-  const { data, isLoading, error } = usePosts(page, limit);
+  const { data, isLoading, error } = usePosts(page, limit, view.filter);
   const deleteMutation = useDeletePost();
 
   const handleDeleteClick = (id: number) => {
@@ -55,16 +66,37 @@ export default function PostList() {
       {/* Header */}
       <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Blog Posts</h1>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1">Manage your published articles</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Writing</h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1">Logbook posts and project case studies, live and draft</p>
         </div>
         <Link
           to="/posts/new"
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg font-semibold text-sm shadow-lg hover:shadow-xl transition-all"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-          <span className="whitespace-nowrap">Create New Post</span>
+          <span className="whitespace-nowrap">New post</span>
         </Link>
+      </div>
+
+      <div role="tablist" aria-label="Filter posts" className="mb-4 flex flex-wrap gap-1">
+        {VIEWS.map((v) => (
+          <button
+            key={v.key}
+            role="tab"
+            aria-selected={v.key === view.key}
+            onClick={() => {
+              setPage(1);
+              setParams(v.key === 'all' ? {} : { view: v.key });
+            }}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+              v.key === view.key
+                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                : 'text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-gray-800'
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
       </div>
 
       {/* Posts Table */}
@@ -94,8 +126,14 @@ export default function PostList() {
               {data?.items.map((post) => (
                 <tr key={post.id} className="hover:bg-violet-50/30 dark:hover:bg-violet-900/20 transition-colors">
                   <td className="px-3 sm:px-6 py-3 sm:py-4">
-                    <div className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
-                      {post.title}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">{post.title}</span>
+                      <StatusBadge status={post.status} />
+                      {post.kind === 'case-study' && (
+                        <span className="rounded-full border border-gray-300 dark:border-gray-600 px-2 py-0.5 text-xs text-gray-600 dark:text-gray-300">
+                          Case study
+                        </span>
+                      )}
                     </div>
                     {/* Mobile: Show views and tags inline */}
                     <div className="sm:hidden flex flex-wrap gap-1 mt-1">
@@ -139,14 +177,14 @@ export default function PostList() {
                   <td className="px-3 sm:px-6 py-3 sm:py-4">
                     <div className="flex items-center justify-end gap-1 sm:gap-2">
                       <Link
-                        to={`/posts/${post.slug}`}
+                        to={`/posts/${post.id}`}
                         className="p-1.5 sm:p-2 text-gray-600 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/30 rounded-lg transition-all"
                         title="View"
                       >
                         <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </Link>
                       <Link
-                        to={`/posts/${post.slug}/edit`}
+                        to={`/posts/${post.id}/edit`}
                         className="p-1.5 sm:p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-all"
                         title="Edit"
                       >
@@ -169,7 +207,7 @@ export default function PostList() {
 
         {data?.items.length === 0 && (
           <div className="text-center py-8 sm:py-12 px-4">
-            <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400">No posts found. Create your first post to get started!</p>
+            <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400">Nothing here yet.</p>
           </div>
         )}
       </div>
@@ -191,7 +229,7 @@ export default function PostList() {
             <span className="sm:hidden">Prev</span>
           </button>
           <span className="px-2 sm:px-4 py-2 text-xs sm:text-sm text-gray-700 dark:text-gray-300 font-medium">
-            {page}/{totalPages}
+            {page}/{Math.max(totalPages, 1)}
           </span>
           <button
             onClick={() => setPage((p) => p + 1)}

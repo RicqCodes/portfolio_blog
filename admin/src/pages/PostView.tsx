@@ -6,9 +6,9 @@ import PostPreview from '@/components/Preview/PostPreview';
 import LoadingSpinner from '@/components/Common/LoadingSpinner';
 
 export default function PostView() {
-  const { slug } = useParams<{ slug: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: post, isLoading, error } = usePost(slug!);
+  const { data: post, isLoading, error } = usePost(Number(id));
 
   if (isLoading) {
     return (
@@ -38,7 +38,7 @@ export default function PostView() {
           </h1>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <Button onClick={() => navigate(`/posts/${post.slug}/edit`)} className="w-full sm:w-auto">
+          <Button onClick={() => navigate(`/posts/${post.id}/edit`)} className="w-full sm:w-auto">
             Edit Post
           </Button>
           <Button variant="secondary" onClick={() => navigate('/posts')} className="w-full sm:w-auto">

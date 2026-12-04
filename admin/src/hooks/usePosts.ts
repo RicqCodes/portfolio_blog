@@ -1,65 +1,63 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getPosts, getPost, createPost, updatePost, deletePost } from '@/api/posts.api';
-import type { CreateBlogPostDto, UpdateBlogPostDto } from '@/types/post.types';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { createPost, deletePost, getPost, getPosts, updatePost } from '@/api/posts.api';
+import { apiErrorMessage } from '@/lib/apiError';
+import type { CreateBlogPostDto, PostFilter, UpdateBlogPostDto } from '@/types/post.types';
 
-export const usePosts = (page: number, limit: number) => {
-  return useQuery({
-    queryKey: ['posts', page, limit],
-    queryFn: () => getPosts(page, limit),
+export const usePosts = (page: number, limit: number, filter: PostFilter = {}) =>
+  useQuery({
+    queryKey: ['posts', page, limit, filter],
+    queryFn: () => getPosts(page, limit, filter),
   });
-};
 
-export const usePost = (slug: string) => {
-  return useQuery({
-    queryKey: ['post', slug],
-    queryFn: () => getPost(slug),
-    enabled: !!slug,
+export const usePost = (id: number) =>
+  useQuery({
+    queryKey: ['post', id],
+    queryFn: () => getPost(id),
+    enabled: Number.isInteger(id) && id > 0,
   });
+
+const useInvalidatePosts = () => {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ['posts'] });
+    queryClient.invalidateQueries({ queryKey: ['post'] });
+    queryClient.invalidateQueries({ queryKey: ['projects'] });
+  };
 };
 
 export const useCreatePost = () => {
-  const queryClient = useQueryClient();
-
+  const invalidate = useInvalidatePosts();
   return useMutation({
     mutationFn: (data: CreateBlogPostDto) => createPost(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      toast.success('Post created successfully!');
+    onSuccess: (post) => {
+      invalidate();
+      toast.success(post.status === 'published' ? 'Published' : 'Draft saved');
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to create post');
-    },
+    onError: (error) => toast.error(apiErrorMessage(error, 'Could not save the post')),
   });
 };
 
 export const useUpdatePost = () => {
-  const queryClient = useQueryClient();
-
+  const invalidate = useInvalidatePosts();
   return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateBlogPostDto }) =>
-      updatePost(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      toast.success('Post updated successfully!');
+    mutationFn: ({ id, data }: { id: number; data: UpdateBlogPostDto }) => updatePost(id, data),
+    onSuccess: (post) => {
+      invalidate();
+      toast.success(post.status === 'published' ? 'Saved and live' : 'Draft saved');
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to update post');
-    },
+    onError: (error) => toast.error(apiErrorMessage(error, 'Could not save the post')),
   });
 };
 
 export const useDeletePost = () => {
-  const queryClient = useQueryClient();
-
+  const invalidate = useInvalidatePosts();
   return useMutation({
     mutationFn: (id: number) => deletePost(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      toast.success('Post deleted successfully!');
+      invalidate();
+      toast.success('Post deleted');
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to delete post');
-    },
+    onError: (error) => toast.error(apiErrorMessage(error, 'Could not delete the post')),
   });
 };

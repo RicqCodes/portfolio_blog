@@ -7,6 +7,8 @@ import PostCreate from './pages/PostCreate';
 import PostEdit from './pages/PostEdit';
 import PostView from './pages/PostView';
 import TagManagement from './pages/TagManagement';
+import ProjectList from './pages/ProjectList';
+import ProjectEdit from './pages/ProjectEdit';
 
 function App() {
   return (
@@ -49,7 +51,7 @@ function App() {
           }
         />
         <Route
-          path="/posts/:slug/edit"
+          path="/posts/:id/edit"
           element={
             <ErrorBoundary>
               <ProtectedRoute>
@@ -59,11 +61,41 @@ function App() {
           }
         />
         <Route
-          path="/posts/:slug"
+          path="/posts/:id"
           element={
             <ErrorBoundary>
               <ProtectedRoute>
                 <PostView />
+              </ProtectedRoute>
+            </ErrorBoundary>
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            <ErrorBoundary>
+              <ProtectedRoute>
+                <ProjectList />
+              </ProtectedRoute>
+            </ErrorBoundary>
+          }
+        />
+        <Route
+          path="/projects/new"
+          element={
+            <ErrorBoundary>
+              <ProtectedRoute>
+                <ProjectEdit />
+              </ProtectedRoute>
+            </ErrorBoundary>
+          }
+        />
+        <Route
+          path="/projects/:id"
+          element={
+            <ErrorBoundary>
+              <ProtectedRoute>
+                <ProjectEdit />
               </ProtectedRoute>
             </ErrorBoundary>
           }

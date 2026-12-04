@@ -7,12 +7,15 @@ interface ImageUploadProps {
   onUploadComplete: (url: string) => void;
   currentImageUrl?: string;
   label?: string;
+  /** Set when the page shows the image itself, as the screenshot editor does. */
+  hidePreview?: boolean;
 }
 
 export default function ImageUpload({
   onUploadComplete,
   currentImageUrl,
   label = 'Cover Image',
+  hidePreview = false,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(currentImageUrl || '');
@@ -122,11 +125,13 @@ export default function ImageUpload({
                 </button>
               </div>
             </div>
-            <img
-              src={preview}
-              alt="Preview"
-              className="w-full max-w-md rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg"
-            />
+            {!hidePreview && (
+              <img
+                src={preview}
+                alt="Preview"
+                className="w-full max-w-md rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg"
+              />
+            )}
           </div>
         ) : (
           <label

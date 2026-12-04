@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FileText, Plus, Tag, X } from 'lucide-react';
+import { Container, FileText, Plus, Tag, X } from 'lucide-react';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -32,8 +32,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   }, [isOpen, onClose]);
 
   const navItems = [
-    { path: '/posts', label: 'Posts', icon: FileText },
-    { path: '/posts/new', label: 'New Post', icon: Plus },
+    { path: '/projects', label: 'Projects', icon: Container },
+    { path: '/posts', label: 'Writing', icon: FileText },
+    { path: '/posts/new', label: 'New post', icon: Plus },
     { path: '/tags', label: 'Tags', icon: Tag },
   ];
 

@@ -49,6 +49,14 @@ Caddy will automatically request/renew HTTPS certs.
 
 ## Updates
 
+`.env` is no longer in git. Servers cloned before that change will lose their `.env` on the next pull, so for that one pull keep a copy and put it back:
+
+```
+cp .env ../portfolio_blog.env.keep
+git checkout -- .env 2>/dev/null; git pull
+cp ../portfolio_blog.env.keep .env
+```
+
 Pull latest code and rebuild:
 
 ```

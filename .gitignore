@@ -4,6 +4,9 @@
 blogData/
 uploads/
 
+# Secrets: copy .env.example to .env on each machine
+.env
+
 # Logs
 logs
 *.log

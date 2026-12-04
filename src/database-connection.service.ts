@@ -8,6 +8,7 @@ export class DatabaseConnectionService implements TypeOrmOptionsFactory {
   ): TypeOrmModuleOptions | Promise<TypeOrmModuleOptions> {
     const shouldSync = process.env.TYPEORM_SYNCHRONIZE === 'true';
     const shouldLog = process.env.TYPEORM_LOGGING === 'true';
+    const ssl = process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false };
 
     return {
       name: connectionName,
@@ -15,7 +16,7 @@ export class DatabaseConnectionService implements TypeOrmOptionsFactory {
       ...(process.env.DATABASE_URL
         ? {
             url: process.env.DATABASE_URL,
-            ssl: { rejectUnauthorized: false },
+            ssl,
           }
         : {
             host: process.env.DATABASE_HOST,
@@ -28,9 +29,7 @@ export class DatabaseConnectionService implements TypeOrmOptionsFactory {
       dropSchema: false,
       logging: shouldLog,
       autoLoadEntities: true,
-      ssl: {
-        rejectUnauthorized: false,
-      },
+      ssl,
     };
   }
 }

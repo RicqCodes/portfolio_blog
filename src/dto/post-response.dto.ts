@@ -1,4 +1,5 @@
 import { ContentBlockType } from '../types/content-block.types';
+import { PostKind, PublishStatus } from '../types/publishing.types';
 
 export type HeadingTitle = {
   type: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p';
@@ -35,6 +36,9 @@ export class BlogPostSummaryDto {
   title: string;
   slug: string;
   coverImage: string;
+  status: PublishStatus;
+  kind: PostKind;
+  publishedAt: Date | null;
   readTime: number;
   views: number;
   tags: TagResponseDto[];

@@ -11,6 +11,8 @@ import { TagService } from './tag.service';
 import { AuthModule } from './auth/auth.module';
 import { UploadModule } from './upload/upload.module';
 import { HealthController } from './health.controller';
+import { AdminPostController } from './admin-post.controller';
+import { ProjectModule } from './project/project.module';
 
 @Module({
   imports: [
@@ -18,8 +20,9 @@ import { HealthController } from './health.controller';
     TypeOrmModule.forFeature([BlogPost, Tag, ContentBlock]),
     AuthModule,
     UploadModule,
+    ProjectModule,
   ],
-  controllers: [PostController, TagController, HealthController],
+  controllers: [PostController, AdminPostController, TagController, HealthController],
   providers: [PostService, TagService],
 })
 export class AppModule {}

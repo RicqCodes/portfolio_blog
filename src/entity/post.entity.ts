@@ -1,6 +1,5 @@
 import {
   BeforeInsert,
-  BeforeUpdate,
   Column,
   Entity,
   Index,
@@ -8,10 +7,11 @@ import {
   ManyToMany,
   OneToMany,
 } from 'typeorm';
-import slugify from 'slugify';
 import { ContentBlock } from './block.entity';
 import { Tag } from './tag.entity';
 import { AbstractEntity } from './abstract.entity';
+import { slugOrFallback } from '../slug';
+import type { PostKind, PublishStatus } from '../types/publishing.types';
 
 @Entity('blog_posts')
 export class BlogPost extends AbstractEntity {
@@ -25,8 +25,17 @@ export class BlogPost extends AbstractEntity {
   @Column({ default: 0 })
   readTime: number;
 
-  @Column({ name: 'cover_image' })
-  coverImage: string;
+  @Column({ name: 'cover_image', type: 'varchar', nullable: true })
+  coverImage: string | null;
+
+  @Column({ type: 'varchar', default: 'published' })
+  status: PublishStatus;
+
+  @Column({ type: 'varchar', default: 'post' })
+  kind: PostKind;
+
+  @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
+  publishedAt: Date | null;
 
   @Column({ default: 0 })
   views: number;
@@ -38,9 +47,9 @@ export class BlogPost extends AbstractEntity {
   @JoinTable()
   tags: Tag[];
 
+  /** Slugs are set once: renaming a post must not break links already shared. */
   @BeforeInsert()
-  @BeforeUpdate()
   generateSlug() {
-    this.slug = slugify(this.title, { lower: true });
+    if (!this.slug) this.slug = slugOrFallback(this.title, 'post');
   }
 }

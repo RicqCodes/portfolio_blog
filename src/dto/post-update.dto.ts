@@ -1,18 +1,15 @@
-import { IsArray, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ContentBlockDto } from './content.dto';
 import { TagDto } from './tag.dto';
+import { PostPublishingDto } from './post-publishing.dto';
 
-export class UpdateBlogPostDto {
+export class UpdateBlogPostDto extends PostPublishingDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   title?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  coverImage?: string;
 
   @IsOptional()
   @IsArray()

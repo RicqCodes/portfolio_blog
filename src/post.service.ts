@@ -9,18 +9,27 @@ import { UpdateBlogPostDto } from './dto/post-update.dto';
 import { BlogPost } from './entity/post.entity';
 import { ContentBlock } from './entity/block.entity';
 import { Tag } from './entity/tag.entity';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { Helper } from './helperClass';
 import { ContentBlockDto } from './dto/content.dto';
+import { PostKind, PublishStatus } from './types/publishing.types';
+
+export interface PostFilter {
+  status?: PublishStatus;
+  kind?: PostKind;
+}
+
+/** The first publish sets the date; going back to draft and out again keeps it. */
+export function publishedAtFor(status: PublishStatus, current: Date | null): Date | null {
+  if (current) return current;
+  return status === 'published' ? new Date() : null;
+}
 
 @Injectable()
 export class PostService {
   constructor(
     @InjectRepository(BlogPost)
     private readonly blogPostRepository: Repository<BlogPost>,
-    @InjectRepository(Tag) private tagRepository: Repository<Tag>,
-    @InjectRepository(ContentBlock)
-    private contentBlockRepository: Repository<ContentBlock>,
   ) {}
 
   private createContentBlock(
@@ -71,82 +80,87 @@ export class PostService {
     contentBlock.blogPost = blogPost;
     return contentBlock;
   }
-  async createBlogPost(
-    createBlogPostDto: CreateBlogPostDto,
-  ): Promise<BlogPost> {
-    const { title, coverImage, contentBlocks, tags } = createBlogPostDto;
+  /** Tags are matched by name; missing ones are created. The post side owns the join table. */
+  private async resolveTags(manager: EntityManager, names: string[]): Promise<Tag[]> {
+    const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+    if (!unique.length) return [];
+    const tagRepository = manager.getRepository(Tag);
+    const existing = await tagRepository.find({ where: { name: In(unique) } });
+    const known = new Set(existing.map((tag) => tag.name));
+    const created = await tagRepository.save(
+      unique.filter((name) => !known.has(name)).map((name) => tagRepository.create({ name })),
+    );
+    return [...existing, ...created];
+  }
 
+  private async replaceBlocks(
+    manager: EntityManager,
+    post: BlogPost,
+    blocks: ContentBlockDto[],
+  ): Promise<ContentBlock[]> {
+    const contentBlockRepository = manager.getRepository(ContentBlock);
+    await contentBlockRepository
+      .createQueryBuilder()
+      .delete()
+      .where('"blogPostId" = :postId', { postId: post.id })
+      .execute();
+    return contentBlockRepository.save(
+      blocks.map((blockDto, index) => this.createContentBlock(blockDto, index + 1, post)),
+    );
+  }
+
+  private async findWithRelations(manager: EntityManager, id: number): Promise<BlogPost> {
+    const post = await manager.getRepository(BlogPost).findOne({
+      where: { id },
+      relations: { tags: true, contentBlocks: true },
+      order: { contentBlocks: { order: 'ASC' } },
+    });
+    if (!post) throw new NotFoundException(`Blog post with ID ${id} not found`);
+    return post;
+  }
+
+  async createBlogPost(dto: CreateBlogPostDto): Promise<BlogPost> {
     return this.blogPostRepository.manager.transaction(async (manager) => {
-      const blogPostRepository = manager.getRepository(BlogPost);
-      const tagRepository = manager.getRepository(Tag);
-      const contentBlockRepository = manager.getRepository(ContentBlock);
-
-      const blogPost = new BlogPost();
-      blogPost.title = title;
-      blogPost.coverImage = coverImage;
-      blogPost.readTime = Helper.calculateReadingTime(contentBlocks);
-
-      const savedBlogPost = await blogPostRepository.save(blogPost);
-
-      const contentBlockEntities = contentBlocks.map((blockDto, index) =>
-        this.createContentBlock(blockDto, index + 1, savedBlogPost),
+      const repository = manager.getRepository(BlogPost);
+      const status = dto.status ?? 'published';
+      const saved = await repository.save(
+        repository.create({
+          title: dto.title,
+          slug: dto.slug,
+          coverImage: dto.coverImage || null,
+          status,
+          kind: dto.kind ?? 'post',
+          publishedAt: publishedAtFor(status, null),
+          readTime: Helper.calculateReadingTime(dto.contentBlocks),
+          tags: await this.resolveTags(manager, dto.tags.map((tag) => tag.name)),
+        }),
       );
-
-      await contentBlockRepository.save(contentBlockEntities);
-
-      const tagEntities: Tag[] = [];
-
-      const tagNames = tags.map((tagDto) => tagDto.name);
-      const existingTags = await tagRepository.find({
-        where: { name: In(tagNames) },
-        relations: ['blogPosts'],
-      });
-      const existingTagsMap = new Map(
-        existingTags.map((tag) => [tag.name, tag]),
-      );
-
-      for (const tagName of tagNames) {
-        let tag = existingTagsMap.get(tagName);
-
-        if (!tag) {
-          tag = new Tag();
-          tag.name = tagName;
-          tag.blogPosts = [];
-        }
-
-        if (!tag.blogPosts.find((post) => post.id === savedBlogPost.id)) {
-          tag.blogPosts = [...tag.blogPosts, savedBlogPost];
-        }
-        await tagRepository.save(tag);
-        tagEntities.push(tag);
-      }
-
-      savedBlogPost.contentBlocks = contentBlockEntities;
-      savedBlogPost.tags = tagEntities;
-
-      return blogPostRepository.save(savedBlogPost);
+      await this.replaceBlocks(manager, saved, dto.contentBlocks);
+      return this.findWithRelations(manager, saved.id);
     });
   }
 
   async getAllBlogPosts(
     page: number,
     limit: number,
+    filter: PostFilter = {},
   ): Promise<{ items: BlogPost[]; total: number }> {
     const [items, total] = await this.blogPostRepository.findAndCount({
+      where: {
+        ...(filter.status && { status: filter.status }),
+        ...(filter.kind && { kind: filter.kind }),
+      },
       relations: { tags: true },
-      order: { createdAt: 'DESC' },
+      order: { publishedAt: { direction: 'DESC', nulls: 'LAST' }, createdAt: 'DESC' },
       skip: (page - 1) * limit,
       take: limit,
     });
     return { items, total };
   }
 
-  async getBlogPostById(
-    slug: string,
-    incrementViews = true,
-  ): Promise<BlogPost> {
+  async getPublishedBySlug(slug: string, incrementViews = true): Promise<BlogPost> {
     const blogPost = await this.blogPostRepository.findOne({
-      where: { slug },
+      where: { slug, status: 'published' },
       relations: { tags: true, contentBlocks: true },
       order: { contentBlocks: { order: 'ASC' } },
     });
@@ -155,96 +169,41 @@ export class PostService {
 
     if (incrementViews) {
       await this.blogPostRepository.increment({ id: blogPost.id }, 'views', 1);
-      // Ensure response reflects the incremented view count.
-      blogPost.views += 1;
+      return { ...blogPost, views: blogPost.views + 1 } as BlogPost;
     }
 
     return blogPost;
   }
 
-  async updateBlogPost(
-    id: number,
-    updateData: UpdateBlogPostDto,
-  ): Promise<BlogPost> {
+  async getBlogPostById(id: number): Promise<BlogPost> {
+    return this.findWithRelations(this.blogPostRepository.manager, id);
+  }
+
+  async updateBlogPost(id: number, dto: UpdateBlogPostDto): Promise<BlogPost> {
     return this.blogPostRepository.manager.transaction(async (manager) => {
-      const blogPostRepository = manager.getRepository(BlogPost);
-      const tagRepository = manager.getRepository(Tag);
-      const contentBlockRepository = manager.getRepository(ContentBlock);
+      const repository = manager.getRepository(BlogPost);
+      const existing = await this.findWithRelations(manager, id);
+      const status = dto.status ?? existing.status;
 
-      const existingBlogPost = await blogPostRepository.findOne({
-        where: { id },
-        relations: { tags: true, contentBlocks: true },
-      });
+      const changes: Partial<BlogPost> = {
+        ...(dto.title !== undefined && { title: dto.title }),
+        ...(dto.slug !== undefined && { slug: dto.slug }),
+        ...(dto.coverImage !== undefined && { coverImage: dto.coverImage || null }),
+        ...(dto.kind !== undefined && { kind: dto.kind }),
+        status,
+        publishedAt: publishedAtFor(status, existing.publishedAt),
+        ...(dto.contentBlocks && {
+          readTime: Helper.calculateReadingTime(dto.contentBlocks),
+        }),
+      };
+      const tags = dto.tags
+        ? await this.resolveTags(manager, dto.tags.map((tag) => tag.name))
+        : existing.tags;
 
-      if (!existingBlogPost)
-        throw new NotFoundException(`Blog post with ID ${id} not found`);
-
-      if (updateData.title !== undefined) {
-        existingBlogPost.title = updateData.title;
-      }
-
-      if (updateData.coverImage !== undefined) {
-        existingBlogPost.coverImage = updateData.coverImage;
-      }
-
-      if (updateData.contentBlocks) {
-        await contentBlockRepository
-          .createQueryBuilder()
-          .delete()
-          .where('"blogPostId" = :postId', { postId: id })
-          .execute();
-
-        const contentBlockEntities = updateData.contentBlocks.map(
-          (blockDto, index) =>
-            this.createContentBlock(blockDto, index + 1, existingBlogPost),
-        );
-
-        await contentBlockRepository.save(contentBlockEntities);
-        existingBlogPost.contentBlocks = contentBlockEntities;
-        existingBlogPost.readTime = Helper.calculateReadingTime(
-          updateData.contentBlocks,
-        );
-      }
-
-      if (updateData.tags) {
-        const tagNames = updateData.tags.map((tagDto) => tagDto.name);
-        const existingTags = await tagRepository.find({
-          where: { name: In(tagNames) },
-          relations: ['blogPosts'],
-        });
-        const existingTagsMap = new Map(
-          existingTags.map((tag) => [tag.name, tag]),
-        );
-
-        const tagEntities: Tag[] = [];
-        for (const tagName of tagNames) {
-          let tag = existingTagsMap.get(tagName);
-
-          if (!tag) {
-            tag = new Tag();
-            tag.name = tagName;
-            tag.blogPosts = [];
-          }
-
-          if (!tag.blogPosts.find((post) => post.id === existingBlogPost.id)) {
-            tag.blogPosts = [...tag.blogPosts, existingBlogPost];
-          }
-          await tagRepository.save(tag);
-          tagEntities.push(tag);
-        }
-
-        existingBlogPost.tags = tagEntities;
-      }
-
-      await blogPostRepository.save(existingBlogPost);
-
-      const blogPostWithRelations = await blogPostRepository.findOne({
-        where: { id: existingBlogPost.id },
-        relations: { tags: true, contentBlocks: true },
-        order: { contentBlocks: { order: 'ASC' } },
-      });
-
-      return blogPostWithRelations ?? existingBlogPost;
+      // merge() only adds to loaded relation arrays, so removed tags would survive; set them outright.
+      await repository.save({ ...repository.merge(existing, changes), tags, contentBlocks: undefined });
+      if (dto.contentBlocks) await this.replaceBlocks(manager, existing, dto.contentBlocks);
+      return this.findWithRelations(manager, id);
     });
   }
 
@@ -252,10 +211,12 @@ export class PostService {
     return this.blogPostRepository
       .createQueryBuilder('blogPost')
       .innerJoinAndSelect('blogPost.tags', 'tag')
-      .innerJoinAndSelect('blogPost.contentBlocks', 'contentBlock')
+      .leftJoinAndSelect('blogPost.contentBlocks', 'contentBlock')
+      .where('tag.name = :tagName', { tagName })
+      .andWhere('blogPost.status = :status', { status: 'published' })
+      .andWhere('blogPost.kind = :kind', { kind: 'post' })
       .orderBy('blogPost.id', 'ASC')
       .addOrderBy('contentBlock.order', 'ASC')
-      .where('tag.name = :tagName', { tagName })
       .getMany();
   }
 

@@ -46,6 +46,7 @@ export class PostController {
     const { items, total } = await this.postService.getAllBlogPosts(
       safePage,
       safeLimit,
+      { status: 'published', kind: 'post' },
     );
 
     return {
@@ -71,7 +72,7 @@ export class PostController {
   ): Promise<BlogPostResponseDto> {
     const shouldIncrement =
       incrementViews !== 'false' && incrementViews !== '0';
-    const blogPost = await this.postService.getBlogPostById(
+    const blogPost = await this.postService.getPublishedBySlug(
       slug,
       shouldIncrement,
     );

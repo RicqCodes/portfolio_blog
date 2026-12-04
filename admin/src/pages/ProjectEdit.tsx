@@ -13,22 +13,22 @@ function CaseStudyPanel({ project }: { project: Project }) {
   const start = useStartCaseStudy();
   const study = project.caseStudy;
   return (
-    <section className="bg-white/80 dark:bg-gray-800/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg p-4 sm:p-6">
-      <h2 className="text-lg font-bold text-gray-900 dark:text-white">Case study</h2>
+    <section className="ws-panel p-4 sm:p-6">
+      <h2 className="ws-h2">Case study</h2>
       {study ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span className="font-semibold text-gray-800 dark:text-gray-200">{study.title}</span>
+          <span className="font-semibold text-paper">{study.title}</span>
           <StatusBadge status={study.status} />
-          <Link to={`/posts/${study.id}/edit`} className="font-semibold text-violet-700 underline dark:text-violet-300">
+          <Link to={`/posts/${study.id}/edit`} className="ws-link">
             Open in the editor
           </Link>
           {study.status === 'draft' && (
-            <span className="text-sm text-gray-500 dark:text-gray-400">Visitors see the link once it is published.</span>
+            <span className="text-sm text-paper/55">Visitors see the link once it is published.</span>
           )}
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="text-sm text-gray-600 dark:text-gray-400">The long story behind this project, written with the block editor.</p>
+          <p className="text-sm text-paper/65">The long story behind this project, written with the block editor.</p>
           <Button
             type="button"
             variant="secondary"
@@ -57,13 +57,14 @@ export default function ProjectEdit() {
 
   if (!isNew && isLoading) return <Layout><LoadingSpinner /></Layout>;
   if (!isNew && !project) {
-    return <Layout><p className="text-red-600 dark:text-red-400">That project does not exist. It may have been deleted.</p></Layout>;
+    return <Layout><p className="text-port">That project does not exist. It may have been deleted.</p></Layout>;
   }
 
   return (
     <Layout>
-      <div className="mb-6 flex items-center gap-3">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{isNew ? 'New project' : project!.name}</h1>
+      <p className="ws-kicker mb-2">{isNew ? 'New cargo' : 'Cargo'}</p>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <h1 className="ws-h1">{isNew ? 'New project' : project!.name}</h1>
         {project && <StatusBadge status={project.status} />}
       </div>
       <ProjectForm

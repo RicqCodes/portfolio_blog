@@ -14,7 +14,7 @@ export default function PostEdit() {
     return <Layout><LoadingSpinner /></Layout>;
   }
   if (!post) {
-    return <Layout><p className="text-red-600 dark:text-red-400">That post does not exist. It may have been deleted.</p></Layout>;
+    return <Layout><p className="text-port">That post does not exist. It may have been deleted.</p></Layout>;
   }
 
   return (

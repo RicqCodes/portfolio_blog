@@ -109,9 +109,9 @@ export default function BlockEditor({ blocks, onChange }: BlockEditorProps) {
   return (
     <div className="space-y-4">
       {blocks.length === 0 ? (
-        <div className="bg-violet-50 dark:bg-violet-900/20 border-2 border-dashed border-violet-200 dark:border-violet-800 rounded-2xl p-8 text-center">
-          <p className="text-gray-600 dark:text-gray-400 mb-2">No content blocks yet</p>
-          <p className="text-sm text-gray-500 dark:text-gray-500">Click "Add Block" below to start creating your post content</p>
+        <div className="rounded-xl border border-line bg-night/60 px-6 py-8 text-center">
+          <p className="font-semibold text-paper/80">No blocks yet</p>
+          <p className="mt-1 text-sm text-paper/55">Add the first one below.</p>
         </div>
       ) : (
         <DndContext

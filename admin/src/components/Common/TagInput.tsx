@@ -55,21 +55,22 @@ export default function TagInput({ tags, onChange }: TagInputProps) {
 
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label className="ws-label">
         Tags
       </label>
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-3">
+        <div className="mb-3 flex flex-wrap gap-2">
           {tags.map((tag) => (
             <span
               key={tag.name}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 rounded-lg text-sm font-medium"
+              className="ws-tag py-1 text-[13px]"
             >
               {tag.name}
               <button
                 type="button"
                 onClick={() => removeTag(tag.name)}
-                className="hover:bg-violet-200 dark:hover:bg-violet-800 rounded-full p-0.5 transition-colors"
+                className="ml-0.5 rounded-full p-0.5 text-ink/60 transition-colors hover:bg-ink/10 hover:text-ink"
+                aria-label={`Remove ${tag.name}`}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -83,26 +84,26 @@ export default function TagInput({ tags, onChange }: TagInputProps) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Add a tag..."
-          className="flex-1 px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
+          placeholder="Add a tag"
+          className="ws-field flex-1"
         />
         <button
           type="button"
           onClick={addTag}
-          className="px-4 py-3 bg-violet-100 dark:bg-violet-900/50 hover:bg-violet-200 dark:hover:bg-violet-800 text-violet-700 dark:text-violet-300 rounded-xl font-semibold transition-all inline-flex items-center gap-2"
+          className="ws-btn ws-btn-secondary h-11"
         >
           <Plus className="w-4 h-4" />
           Add
         </button>
       </div>
       {suggestions.length > 0 && (
-        <div className="mt-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+        <div className="mt-2 overflow-hidden rounded-xl border border-line bg-night">
           {suggestions.map((tag) => (
             <button
               key={tag.name}
               type="button"
               onClick={() => addSuggestedTag(tag.name)}
-              className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-violet-50 dark:hover:bg-violet-900/30 transition-colors"
+              className="w-full px-4 py-2 text-left text-sm text-paper/80 transition-colors hover:bg-paper/[0.06] hover:text-paper"
             >
               {tag.name}
             </button>

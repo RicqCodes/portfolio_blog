@@ -29,7 +29,7 @@ export default function PostPreview({ post }: PostPreviewProps) {
         return (
           <p
             key={index}
-            className="text-gray-700 dark:text-gray-300 leading-relaxed"
+            className="leading-relaxed text-paper/80 [&_code]:rounded [&_code]:bg-ink [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-amber"
             dangerouslySetInnerHTML={{ __html: renderInlineCode(block.content) }}
           />
         );
@@ -37,13 +37,13 @@ export default function PostPreview({ post }: PostPreviewProps) {
       case 'heading':
         const HeadingTag: ElementType = (block.title?.type || 'h2') as ElementType;
         const headingClasses = {
-          h1: 'text-4xl font-bold text-gray-900 dark:text-white',
-          h2: 'text-3xl font-bold text-gray-900 dark:text-white',
-          h3: 'text-2xl font-semibold text-gray-900 dark:text-white',
-          h4: 'text-xl font-semibold text-gray-900 dark:text-white',
-          h5: 'text-lg font-semibold text-gray-900 dark:text-white',
-          h6: 'text-base font-semibold text-gray-900 dark:text-white',
-          p: 'text-base text-gray-900 dark:text-gray-100',
+          h1: 'ws-h1 pt-2',
+          h2: 'ws-h2 pt-2 text-2xl',
+          h3: 'ws-h2 pt-1 text-xl',
+          h4: 'ws-h2 text-lg',
+          h5: 'text-base font-bold text-paper',
+          h6: 'text-sm font-bold uppercase tracking-wide text-paper/80',
+          p: 'text-base text-paper',
         };
         return (
           <HeadingTag
@@ -61,11 +61,11 @@ export default function PostPreview({ post }: PostPreviewProps) {
               <img
                 src={block.imageUrl}
                 alt={block.content || 'Post image'}
-                className="w-full rounded-2xl shadow-md"
+                className="w-full rounded-xl border border-line"
               />
             )}
             {block.content && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 text-center mt-2">
+              <p className="mt-2 text-center text-sm text-paper/55">
                 {block.content}
               </p>
             )}
@@ -74,7 +74,7 @@ export default function PostPreview({ post }: PostPreviewProps) {
 
       case 'code':
         return (
-          <pre key={index} className="bg-gray-900 dark:bg-black text-gray-100 p-4 rounded-2xl overflow-x-auto">
+          <pre key={index} className="overflow-x-auto rounded-xl border border-line bg-ink p-4 font-mono text-[13px] leading-relaxed text-paper/90">
             <code>{block.content}</code>
           </pre>
         );
@@ -83,11 +83,11 @@ export default function PostPreview({ post }: PostPreviewProps) {
         const ListTag = block.list?.type === 'ordered' ? 'ol' : 'ul';
         const listClass = block.list?.type === 'ordered' ? 'list-decimal' : 'list-disc';
         return (
-          <ListTag key={index} className={`${listClass} pl-6 space-y-1 text-gray-700 dark:text-gray-300`}>
+          <ListTag key={index} className={`${listClass} space-y-1 pl-6 text-paper/80 marker:text-amber`}>
             {block.list?.content.map((item, i) => (
               <li
                 key={i}
-                className="text-gray-700 dark:text-gray-300"
+                className="[&_code]:rounded [&_code]:bg-ink [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-amber"
                 dangerouslySetInnerHTML={{ __html: renderInlineCode(item) }}
               />
             ))}
@@ -95,7 +95,7 @@ export default function PostPreview({ post }: PostPreviewProps) {
         );
 
       case 'divider':
-        return <hr key={index} className="border-t-2 border-gray-300 dark:border-gray-600 my-6" />;
+        return <hr key={index} className="my-6 border-t border-dashed border-paper/25" />;
 
       default:
         return null;
@@ -103,25 +103,26 @@ export default function PostPreview({ post }: PostPreviewProps) {
   };
 
   return (
-    <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-xl sm:rounded-2xl lg:rounded-3xl shadow-lg p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
+    <article className="ws-panel mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+      <p className="ws-kicker mb-3">Logbook preview</p>
       {post.coverImage && (
         <img
           src={post.coverImage}
           alt={post.title}
-          className="w-full h-48 sm:h-64 object-cover rounded-xl sm:rounded-2xl mb-4 sm:mb-6"
+          className="mb-5 h-48 w-full rounded-xl border border-line object-cover sm:mb-6 sm:h-64"
         />
       )}
 
-      <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
-        {post.title || 'Untitled Post'}
+      <h1 className="ws-h1 mb-4 lg:text-[40px]">
+        {post.title || 'Untitled'}
       </h1>
 
       {post.tags && post.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
+        <div className="mb-5 flex flex-wrap gap-2 sm:mb-6">
           {post.tags.map((tag) => (
             <span
               key={tag.name}
-              className="px-2 sm:px-3 py-1 sm:py-1.5 bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 rounded-full text-xs sm:text-sm font-medium"
+              className="ws-tag"
             >
               {tag.name}
             </span>
@@ -129,9 +130,9 @@ export default function PostPreview({ post }: PostPreviewProps) {
         </div>
       )}
 
-      <div className="prose max-w-none space-y-3 sm:space-y-4">
+      <div className="max-w-none space-y-4">
         {post.contentBlocks?.map((block, index) => renderBlock(block, index))}
       </div>
-    </div>
+    </article>
   );
 }

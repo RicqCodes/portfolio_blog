@@ -1,10 +1,36 @@
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Lock, User, Sparkles } from "lucide-react";
+import { ArrowRight, Lock, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { loginSchema, type LoginFormData } from "@/lib/validations";
+import Wordmark from "@/components/Brand/Wordmark";
+import HelmMark from "@/components/Brand/HelmMark";
+import ContainerChip from "@/components/Project/ContainerChip";
+import type { ContainerColor } from "@/types/project.types";
 import toast from "react-hot-toast";
+
+const DECK: ContainerColor[][] = [
+  ["mustard"],
+  ["teal", "rust"],
+  ["cobalt", "cream", "signal"],
+];
+
+const FIELD =
+  "h-12 w-full rounded-xl border bg-white/60 px-4 text-[15px] text-ink placeholder:text-ink/40 transition-colors focus:border-ink/50 focus:outline-none focus:ring-2 focus:ring-amber/60";
+
+function ContainerDeck() {
+  return (
+    <div className="flex flex-col items-start gap-1.5" aria-hidden="true">
+      {DECK.map((row, i) => (
+        <div key={i} className="flex gap-1.5">
+          {row.map((color) => <ContainerChip key={color} color={color} code=" " />)}
+        </div>
+      ))}
+      <div className="mt-1 h-2 w-[312px] rounded-b-[14px] bg-gradient-to-b from-[#1c2a40] to-[#0f1828]" />
+    </div>
+  );
+}
 
 export default function Login() {
   const { login } = useAuth();
@@ -28,184 +54,105 @@ export default function Login() {
   };
 
   return (
-    <div className="fixed inset-0 overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.1),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.3),transparent_50%)]" />
-      </div>
+    <div className="fixed inset-0 overflow-y-auto">
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-[34vh] bg-[repeating-linear-gradient(180deg,rgba(243,236,223,0.035)_0_1px,transparent_1px_14px)] [mask-image:linear-gradient(180deg,transparent,black_40%)]"
+        aria-hidden="true"
+      />
 
-      {/* Floating shapes - hidden on mobile for better performance */}
-      <div className="hidden sm:block absolute top-20 left-20 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob" />
-      <div className="hidden sm:block absolute top-40 right-20 w-72 h-72 bg-violet-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
-      <div className="hidden sm:block absolute -bottom-8 left-1/2 w-72 h-72 bg-pink-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
-
-      {/* Content */}
-      <div className="relative z-10 h-full flex items-center justify-center p-4 sm:p-6 lg:p-4">
-        <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Left side - Branding - Hidden on mobile, shown on larger screens */}
-          <div className="text-white space-y-6 sm:space-y-8 hidden lg:block">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
-                <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span className="text-sm font-medium">System Online</span>
-              </div>
-
-              <div className="space-y-4">
-                <h1 className="text-7xl font-bold leading-tight tracking-tight">
-                  Editorial
-                  <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-purple-200">
-                    Console
-                  </span>
-                </h1>
-                <p className="text-xl text-white/70 max-w-md">
-                  Powerful content management system for modern creators and publishers
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-4">
-                <div className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
-                  <span className="text-sm text-white/90">Rich Text Editor</span>
-                </div>
-                <div className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
-                  <span className="text-sm text-white/90">Media Library</span>
-                </div>
-                <div className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
-                  <span className="text-sm text-white/90">Live Preview</span>
-                </div>
-              </div>
+      <div className="relative flex min-h-full items-center justify-center px-5 py-10 sm:px-8">
+        <div className="grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div className="hidden space-y-8 lg:block">
+            <Wordmark size="lg" showTag={false} />
+            <div className="space-y-4">
+              <p className="ws-kicker">Harbour office</p>
+              <h1 className="ws-h1 max-w-lg text-[52px] sm:text-[52px]">Load the cargo. Write the Logbook.</h1>
+              <p className="max-w-md text-lg text-paper/65">
+                Projects, Logbook posts and case studies for the Will Ships site.
+              </p>
             </div>
+            <ContainerDeck />
           </div>
 
-          {/* Right side - Login form */}
-          <div className="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto">
-            <div className="bg-white/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 border border-white/20">
-              <div className="space-y-6 sm:space-y-8">
-                {/* Header */}
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-violet-600 to-purple-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg">
-                      <span className="text-white font-bold text-lg sm:text-xl">RQ</span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-gray-900 text-base sm:text-lg">RICQCODES</h3>
-                      <p className="text-xs sm:text-sm text-gray-500">Admin Portal</p>
-                    </div>
-                  </div>
+          <div className="mx-auto w-full max-w-md lg:mx-0 lg:ml-auto">
+            <div className="mb-8 flex justify-center lg:hidden">
+              <Wordmark showTag={false} />
+            </div>
 
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Welcome back</h2>
-                    <p className="text-sm sm:text-base text-gray-600 mt-1">Sign in to access your dashboard</p>
-                  </div>
+            <div className="relative rounded-[8px_22px_22px_8px] bg-paper p-6 text-ink shadow-[0_40px_70px_-30px_rgba(0,0,0,0.95)] sm:p-9 lg:-rotate-[0.6deg]">
+              <span
+                className="absolute left-5 top-6 h-3.5 w-3.5 rounded-full bg-night shadow-[0_0_0_3px_#ffb347] sm:left-6 sm:top-8"
+                aria-hidden="true"
+              />
+              <div className="space-y-7 pl-6 sm:pl-7">
+                <div>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-rust">Admin</p>
+                  <h2 className="ws-h1 mt-2 text-[30px] text-ink sm:text-[34px]">Sign in</h2>
+                  <p className="mt-1.5 text-[15px] text-ink/65">Only the harbour master gets past here.</p>
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 sm:space-y-6">
-                  <div className="space-y-2">
-                    <label htmlFor="username" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-700">
-                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-violet-600" />
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="space-y-1.5">
+                    <label htmlFor="username" className="flex items-center gap-2 text-sm font-semibold text-ink/80">
+                      <User className="h-4 w-4 text-rust" />
                       Username
                     </label>
                     <input
                       id="username"
                       type="text"
                       {...register("username")}
-                      className={`w-full h-11 sm:h-12 px-3 sm:px-4 bg-gray-50 border rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all ${
-                        errors.username ? 'border-red-500' : 'border-gray-200'
-                      }`}
-                      placeholder="Enter your username"
+                      className={`${FIELD} ${errors.username ? "border-rust" : "border-ink/15"}`}
                       autoComplete="username"
                       aria-invalid={errors.username ? "true" : "false"}
                       aria-describedby={errors.username ? "username-error" : undefined}
                     />
                     {errors.username && (
-                      <p id="username-error" className="text-xs sm:text-sm text-red-600" role="alert">
+                      <p id="username-error" className="text-sm font-medium text-rust" role="alert">
                         {errors.username.message}
                       </p>
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <label htmlFor="password" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-700">
-                      <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-violet-600" />
+                  <div className="space-y-1.5">
+                    <label htmlFor="password" className="flex items-center gap-2 text-sm font-semibold text-ink/80">
+                      <Lock className="h-4 w-4 text-rust" />
                       Password
                     </label>
                     <input
                       id="password"
                       type="password"
                       {...register("password")}
-                      className={`w-full h-11 sm:h-12 px-3 sm:px-4 bg-gray-50 border rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all ${
-                        errors.password ? 'border-red-500' : 'border-gray-200'
-                      }`}
-                      placeholder="Enter your password"
+                      className={`${FIELD} ${errors.password ? "border-rust" : "border-ink/15"}`}
                       autoComplete="current-password"
                       aria-invalid={errors.password ? "true" : "false"}
                       aria-describedby={errors.password ? "password-error" : undefined}
                     />
                     {errors.password && (
-                      <p id="password-error" className="text-xs sm:text-sm text-red-600" role="alert">
+                      <p id="password-error" className="text-sm font-medium text-rust" role="alert">
                         {errors.password.message}
                       </p>
                     )}
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full h-11 sm:h-12 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-semibold text-sm sm:text-base rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
+                  <button type="submit" disabled={isSubmitting} className="ws-btn ws-btn-primary h-12 w-full text-[15px]">
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>Signing in...</span>
+                        <HelmMark className="h-5 w-5 animate-[spin_2.4s_linear_infinite]" />
+                        <span>Signing in…</span>
                       </>
                     ) : (
                       <>
-                        <span>Access Dashboard</span>
-                        <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span>Sign in</span>
+                        <ArrowRight className="h-4 w-4" />
                       </>
                     )}
                   </button>
                 </form>
-
-                {/* Footer */}
-                <div className="pt-5 sm:pt-6 border-t border-gray-200">
-                  <p className="text-xs text-gray-500 text-center">
-                    All access attempts are monitored and logged
-                  </p>
-                </div>
               </div>
             </div>
-
-            {/* Version info */}
-            <p className="text-center mt-4 sm:mt-6 text-xs sm:text-sm text-white/60 font-medium">
-              RICQCODES ADMIN v2.4
-            </p>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes blob {
-          0% { transform: translate(0px, 0px) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-          100% { transform: translate(0px, 0px) scale(1); }
-        }
-
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-      `}</style>
     </div>
   );
 }

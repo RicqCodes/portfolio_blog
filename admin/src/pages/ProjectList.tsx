@@ -29,49 +29,49 @@ function ProjectRow({ project, shipSlot, onToggle, onDelete }: RowProps) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4 xl:flex bg-white/70 dark:bg-gray-800/70 ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
+      className={`grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3 py-3.5 sm:px-4 xl:flex xl:gap-4 ${isDragging ? 'relative z-10 bg-night-2 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.9)] ring-1 ring-amber/50' : 'transition-colors hover:bg-paper/[0.03]'}`}
     >
       <button
         {...attributes}
         {...listeners}
         aria-label={`Drag to reorder ${project.name}`}
-        className="cursor-grab rounded p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 active:cursor-grabbing"
+        className="cursor-grab rounded p-1 text-paper/40 hover:text-amber active:cursor-grabbing"
       >
         <GripVertical className="h-5 w-5" />
       </button>
       <ContainerChip color={project.color} code={project.code} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/projects/${project.id}`} className="font-semibold text-gray-900 dark:text-white hover:underline">
+          <Link to={`/projects/${project.id}`} className="font-semibold text-paper decoration-amber/60 underline-offset-4 hover:underline">
             {project.name}
           </Link>
           <StatusBadge status={project.status} />
         </div>
-        <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+        <p className="truncate text-sm text-paper/55">
           {project.line}
           {project.caseStudy && ` · case study ${project.caseStudy.status === 'published' ? 'live' : 'in draft'}`}
         </p>
       </div>
       <div className="col-span-3 flex flex-wrap items-center justify-end gap-1 xl:col-auto">
-      <span className="mr-auto pl-10 text-xs text-gray-500 dark:text-gray-400 xl:mr-2 xl:w-24 xl:pl-0">
-        {!project.onShip ? 'List only' : shipSlot ? `Ship slot ${shipSlot}` : 'Ship is full'}
-      </span>
+        <span className={`mr-auto pl-10 font-mono text-[11px] uppercase tracking-[0.1em] xl:mr-2 xl:w-28 xl:pl-0 ${shipSlot ? 'text-amber' : 'text-paper/45'}`}>
+          {!project.onShip ? 'List only' : shipSlot ? `Ship slot ${shipSlot}` : 'Ship is full'}
+        </span>
         <button
           onClick={() => onToggle(project, { onShip: !project.onShip })}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="ws-btn ws-btn-secondary ws-btn-sm"
         >
           {project.onShip ? 'Take off ship' : 'Put on ship'}
         </button>
         <button
           onClick={() => onToggle(project, { status: isLive ? 'draft' : 'published' })}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="ws-btn ws-btn-secondary ws-btn-sm"
         >
           {isLive ? 'Unpublish' : 'Publish'}
         </button>
-        <Link to={`/projects/${project.id}`} title="Edit" className="rounded-lg p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+        <Link to={`/projects/${project.id}`} title="Edit" className="ws-icon-btn">
           <Edit className="h-4 w-4" />
         </Link>
-        <button onClick={() => onDelete(project)} title="Delete" className="rounded-lg p-2 text-gray-600 dark:text-gray-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30">
+        <button onClick={() => onDelete(project)} title="Delete" className="ws-icon-btn ws-icon-btn-danger">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
@@ -108,28 +108,29 @@ export default function ProjectList() {
     <Layout>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Projects</h1>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p className="ws-kicker mb-2">The cargo</p>
+          <h1 className="ws-h1">Projects</h1>
+          <p className="ws-lede">
             The cargo on the site. Drag to set the order; the first {SHIP_SLOTS} live ones marked for the ship ride on it.
           </p>
         </div>
-        <Link to="/projects/new" className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
+        <Link to="/projects/new" className="ws-btn ws-btn-primary self-start sm:self-auto">
           <Plus className="h-4 w-4" /> New project
         </Link>
       </div>
 
       {isLoading && <LoadingSpinner />}
-      {error && <p className="text-red-600 dark:text-red-400">Could not load projects. Is the API running?</p>}
+      {error && <p className="text-port">Could not load projects. Is the API running?</p>}
       {!isLoading && !error && projects.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center text-gray-600 dark:text-gray-400">
-          No projects yet. <Link to="/projects/new" className="font-semibold underline">Add the first one</Link>.
+        <div className="rounded-harbour border border-dashed border-paper/20 p-10 text-center text-paper/65">
+          No projects yet. <Link to="/projects/new" className="ws-link">Add the first one</Link>.
         </div>
       )}
 
       {projects.length > 0 && (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={projects.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-            <ul className="divide-y divide-gray-200 dark:divide-gray-700 overflow-hidden rounded-2xl border border-gray-200/60 dark:border-gray-700/60 shadow-lg">
+            <ul className="ws-panel divide-y divide-line overflow-hidden">
               {projects.map((project) => (
                 <ProjectRow
                   key={project.id}
@@ -145,12 +146,12 @@ export default function ProjectList() {
       )}
 
       <Modal isOpen={toDelete !== null} onClose={() => setToDelete(null)} title="Delete project">
-        <p className="mb-6 text-gray-600 dark:text-gray-400">
+        <p className="mb-6 text-paper/70">
           Delete {toDelete?.name}? It leaves the site at once and cannot be undone.
           {toDelete?.caseStudy && ' Its case study stays under Writing.'}
         </p>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setToDelete(null)} className="rounded-lg bg-gray-100 px-4 py-2 font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+          <button onClick={() => setToDelete(null)} className="ws-btn ws-btn-secondary">
             Keep it
           </button>
           <button
@@ -158,7 +159,7 @@ export default function ProjectList() {
               if (toDelete) await remove.mutateAsync(toDelete.id);
               setToDelete(null);
             }}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700"
+            className="ws-btn ws-btn-danger"
           >
             Delete project
           </button>

@@ -4,13 +4,14 @@ export default function StatusBadge({ status }: { status: PublishStatus }) {
   const isLive = status === 'published';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
-        isLive
-          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-          : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] ${
+        isLive ? 'border-starboard/30 bg-starboard/10 text-starboard' : 'border-amber/30 bg-amber/10 text-amber'
       }`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-starboard shadow-[0_0_6px_#a6f05a]' : 'bg-amber'}`}
+        aria-hidden="true"
+      />
       {isLive ? 'Live' : 'Draft'}
     </span>
   );

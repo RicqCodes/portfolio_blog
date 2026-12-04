@@ -22,9 +22,9 @@ export default function BlockWrapper({ id, children }: BlockWrapperProps) {
       <div
         {...attributes}
         {...listeners}
-        className="absolute left-0 top-0 bottom-0 w-8 flex items-center justify-center cursor-move opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute bottom-0 left-0 top-0 flex w-8 cursor-move items-center justify-center opacity-40 transition-opacity group-hover:opacity-100"
       >
-        <div className="text-gray-400 dark:text-gray-500 hover:text-violet-600 dark:hover:text-violet-400">
+        <div className="text-paper/60 hover:text-amber">
           <svg
             className="w-5 h-5"
             fill="none"

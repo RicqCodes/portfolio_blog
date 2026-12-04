@@ -38,28 +38,26 @@ export default class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div
-          className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4"
+          className="flex min-h-screen items-center justify-center p-4"
           role="alert"
           aria-live="assertive"
         >
-          <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 text-center">
+          <div className="ws-panel w-full max-w-md p-6 text-center sm:p-8">
             <div className="mb-4 flex justify-center">
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-                <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" aria-hidden="true" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-port/10">
+                <AlertTriangle className="h-8 w-8 text-port" aria-hidden="true" />
               </div>
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h1 className="ws-h1 mb-2 text-2xl sm:text-2xl">
               Something went wrong
             </h1>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              We encountered an unexpected error. Please try refreshing the page.
-            </p>
+            <p className="mb-6 text-paper/70">The page hit an error. Try again, or reload.</p>
 
             {this.state.error && import.meta.env.DEV && (
-              <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-left">
-                <p className="text-sm font-mono text-red-800 dark:text-red-300 break-all">
+              <div className="mb-6 rounded-lg bg-port/10 p-4 text-left">
+                <p className="break-all font-mono text-sm text-port">
                   {this.state.error.message}
                 </p>
               </div>
@@ -72,7 +70,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 aria-label="Try again"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                <span>Try Again</span>
+                <span>Try again</span>
               </Button>
               <Button
                 variant="secondary"
@@ -80,7 +78,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 className="w-full sm:w-auto"
                 aria-label="Go to home page"
               >
-                Go Home
+                Go home
               </Button>
             </div>
           </div>

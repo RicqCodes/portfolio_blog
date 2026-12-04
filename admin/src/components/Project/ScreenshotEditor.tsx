@@ -43,9 +43,7 @@ export default function ScreenshotEditor({ image, focus, annotations, onFocusCha
       type="button"
       aria-pressed={mode === value}
       onClick={() => setMode(value)}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${
-        mode === value ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-      }`}
+      className="ws-tab inline-flex items-center gap-1.5"
     >
       <Icon className="h-4 w-4" /> {label}
     </button>
@@ -56,7 +54,7 @@ export default function ScreenshotEditor({ image, focus, annotations, onFocusCha
       <div className="flex flex-wrap items-center gap-1">
         {modeButton('callout', 'Add callout', MessageSquarePlus)}
         {modeButton('focus', 'Set crop focus', Crosshair)}
-        <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
+        <span className="ml-2 text-xs text-paper/55">
           {mode === 'callout'
             ? `Click the screenshot where a note should point (${annotations.length}/${MAX_CALLOUTS}).`
             : 'Click the part that must stay in view when the card crops the image.'}
@@ -68,13 +66,13 @@ export default function ScreenshotEditor({ image, focus, annotations, onFocusCha
         tabIndex={-1}
         aria-label={mode === 'callout' ? 'Screenshot: click to add a callout' : 'Screenshot: click to set crop focus'}
         onClick={onClick}
-        className={`relative select-none overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 ${mode === 'focus' ? 'cursor-crosshair' : 'cursor-copy'}`}
+        className={`relative select-none overflow-hidden rounded-xl border border-line ${mode === 'focus' ? 'cursor-crosshair' : 'cursor-copy'}`}
       >
         <img src={image} alt="" className="block w-full" draggable={false} />
         {annotations.map((a, i) => (
           <span
             key={i}
-            className="absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber-400 text-xs font-bold text-gray-900 shadow ring-2 ring-white"
+            className="absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber font-mono text-xs font-bold text-ink shadow ring-2 ring-ink"
             style={{ left: `${a.x}%`, top: `${a.y}%` }}
           >
             {i + 1}
@@ -91,16 +89,16 @@ export default function ScreenshotEditor({ image, focus, annotations, onFocusCha
         <ol className="space-y-2">
           {annotations.map((a, i) => (
             <li key={i} className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-bold text-gray-900">{i + 1}</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber font-mono text-xs font-bold text-ink">{i + 1}</span>
               <input
                 value={a.text}
                 maxLength={160}
                 onChange={(e) => editText(i, e.target.value)}
                 placeholder="What should a visitor notice here?"
                 aria-label={`Callout ${i + 1} text`}
-                className="h-10 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                className="ws-field h-10 flex-1"
               />
-              <button type="button" onClick={() => removeAt(i)} aria-label={`Remove callout ${i + 1}`} className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30">
+              <button type="button" onClick={() => removeAt(i)} aria-label={`Remove callout ${i + 1}`} className="ws-icon-btn ws-icon-btn-danger">
                 <X className="h-4 w-4" />
               </button>
             </li>

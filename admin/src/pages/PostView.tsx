@@ -21,7 +21,7 @@ export default function PostView() {
   if (error || !post) {
     return (
       <Layout>
-        <div className="text-red-600 dark:text-red-400">Post not found</div>
+        <p className="text-port">That post does not exist. It may have been deleted.</p>
       </Layout>
     );
   }
@@ -30,41 +30,35 @@ export default function PostView() {
     <Layout>
       <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
-            Preview
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mt-2">
-            View Post
-          </h1>
+          <p className="ws-kicker">Preview</p>
+          <h1 className="ws-h1 mt-2">View post</h1>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button onClick={() => navigate(`/posts/${post.id}/edit`)} className="w-full sm:w-auto">
-            Edit Post
+            Edit post
           </Button>
           <Button variant="secondary" onClick={() => navigate('/posts')} className="w-full sm:w-auto">
-            Back to List
+            Back to list
           </Button>
         </div>
       </div>
 
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-xl sm:rounded-2xl lg:rounded-3xl shadow-lg p-4 sm:p-5 mb-4 sm:mb-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+      <div className="ws-panel mx-auto mb-6 max-w-4xl p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-4 text-sm text-paper/80 sm:grid-cols-4">
           <div>
-            <span className="font-semibold text-gray-900 dark:text-gray-100">Slug:</span>{' '}
-            <span className="break-all">{post.slug}</span>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-paper/50">Slug</span>
+            <span className="break-all font-mono text-xs">{post.slug}</span>
           </div>
           <div>
-            <span className="font-semibold text-gray-900 dark:text-gray-100">Views:</span>{' '}
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-paper/50">Views</span>
             {post.views}
           </div>
           <div>
-            <span className="font-semibold text-gray-900 dark:text-gray-100">
-              Read Time:
-            </span>{' '}
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-paper/50">Read time</span>
             {post.readTime} min
           </div>
           <div>
-            <span className="font-semibold text-gray-900 dark:text-gray-100">Created:</span>{' '}
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-paper/50">Created</span>
             {new Date(post.createdAt).toLocaleDateString()}
           </div>
         </div>

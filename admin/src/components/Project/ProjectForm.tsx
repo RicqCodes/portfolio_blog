@@ -19,15 +19,15 @@ interface ProjectFormProps {
   onCancel: () => void;
 }
 
-const FIELD = 'w-full h-11 px-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500';
-const LABEL = 'block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5';
-const HINT = 'mt-1 text-xs text-gray-500 dark:text-gray-400';
-const CARD = 'bg-white/80 dark:bg-gray-800/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg p-4 sm:p-6 space-y-5';
+const FIELD = 'ws-field';
+const LABEL = 'ws-label';
+const HINT = 'ws-hint';
+const CARD = 'ws-panel p-4 sm:p-6 space-y-5';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={CARD}>
-      <h2 className="text-lg font-bold text-gray-900 dark:text-white">{title}</h2>
+      <h2 className="ws-h2">{title}</h2>
       {children}
     </section>
   );
@@ -65,7 +65,7 @@ export default function ProjectForm({ initial, isNew, isSaving, caseStudyPanel, 
         <div>
           <label htmlFor="description" className={LABEL}>Description</label>
           <textarea id="description" rows={3} maxLength={400}
-            className={`${FIELD} h-auto py-2.5`} placeholder="What you built and why it mattered, in two sentences." {...text('description')} />
+            className={FIELD} placeholder="What you built and why it mattered, in two sentences." {...text('description')} />
           <p className={HINT}>{project.description.length}/400</p>
         </div>
         <div>
@@ -93,7 +93,7 @@ export default function ProjectForm({ initial, isNew, isSaving, caseStudyPanel, 
             {(Object.keys(CONTAINER_PAINT) as ContainerColor[]).map((color) => (
               <button key={color} type="button" onClick={() => set('color', color)} aria-pressed={project.color === color}
                 aria-label={color} title={color}
-                className={`h-10 w-14 rounded-md capitalize text-[11px] font-semibold transition ${project.color === color ? 'ring-2 ring-offset-2 ring-gray-900 dark:ring-white dark:ring-offset-gray-800' : 'opacity-80 hover:opacity-100'}`}
+                className={`h-10 w-16 rounded-[3px] font-mono text-[10px] font-semibold uppercase tracking-wider transition ${project.color === color ? 'ring-2 ring-amber ring-offset-2 ring-offset-night-2' : 'opacity-75 hover:opacity-100'}`}
                 style={{ background: CONTAINER_PAINT[color].side, color: CONTAINER_PAINT[color].text }}>
                 {color}
               </button>
@@ -154,8 +154,8 @@ export default function ProjectForm({ initial, isNew, isSaving, caseStudyPanel, 
       {caseStudyPanel}
 
       <section className={`${CARD} sm:flex sm:items-center sm:justify-between sm:space-y-0`}>
-        <label className="flex items-center gap-3 text-sm font-semibold text-gray-800 dark:text-gray-200">
-          <input type="checkbox" className="h-5 w-5 accent-violet-600" checked={project.onShip} onChange={(e) => set('onShip', e.target.checked)} />
+        <label className="flex items-center gap-3 text-sm font-semibold text-paper/85">
+          <input type="checkbox" className="h-5 w-5 accent-amber" checked={project.onShip} onChange={(e) => set('onShip', e.target.checked)} />
           Ride on the ship in the hero
         </label>
         <div className="flex flex-wrap gap-2">

@@ -30,9 +30,8 @@ interface PostEditorFormProps {
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const FIELD =
-  'w-full h-11 px-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500';
-const LABEL = 'block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5';
+const FIELD = 'ws-field';
+const LABEL = 'ws-label';
 
 /** Drafts only need a title. Publishing a Logbook post also needs a cover and a tag, like before. */
 function publishProblem(post: PostDraft): string | null {
@@ -77,13 +76,14 @@ export default function PostEditorForm({ initial, isNew, isSaving, onSave, onCan
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+          <p className="ws-kicker mb-2">{post.kind === 'case-study' ? 'Case study' : 'Logbook'}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="ws-h1">
               {isNew ? (post.kind === 'case-study' ? 'New case study' : 'New post') : 'Edit'}
             </h1>
             {!isNew && <StatusBadge status={initial.status} />}
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p className="ws-lede">
             {post.kind === 'case-study'
               ? 'Case studies show on a project page, not in the Logbook.'
               : 'Logbook posts show on the blog once published.'}
@@ -101,7 +101,7 @@ export default function PostEditorForm({ initial, isNew, isSaving, onSave, onCan
 
       <div className={`grid gap-6 ${showPreview ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
         <form
-          className="bg-white/80 dark:bg-gray-800/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg p-4 sm:p-6 space-y-6"
+          className="ws-panel space-y-6 p-4 sm:p-6"
           onSubmit={(event) => {
             event.preventDefault();
             void save(isLive ? 'published' : 'draft');
@@ -119,20 +119,16 @@ export default function PostEditorForm({ initial, isNew, isSaving, onSave, onCan
               <input id="slug" className={`${FIELD} font-mono`} value={post.slug} maxLength={120}
                 onChange={(e) => set('slug', e.target.value.toLowerCase())}
                 placeholder={isNew ? 'made from the title' : ''} />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="ws-hint">
                 {isNew ? 'Leave empty to use the title. ' : ''}Changing it breaks links already shared.
               </p>
             </div>
             <fieldset>
               <legend className={LABEL}>Shows as</legend>
-              <div className="flex rounded-xl border border-gray-200 dark:border-gray-700 p-1 gap-1">
+              <div className="flex gap-1 rounded-full border border-line bg-night p-1">
                 {(['post', 'case-study'] as const).map((kind) => (
                   <button key={kind} type="button" aria-pressed={post.kind === kind} onClick={() => set('kind', kind)}
-                    className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                      post.kind === kind
-                        ? 'bg-violet-600 text-white'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}>
+                    className="ws-tab flex-1 py-2">
                     {kind === 'post' ? 'Logbook post' : 'Case study'}
                   </button>
                 ))}
@@ -148,7 +144,7 @@ export default function PostEditorForm({ initial, isNew, isSaving, onSave, onCan
             <BlockEditor blocks={post.contentBlocks} onChange={(blocks) => set('contentBlocks', blocks)} />
           </div>
 
-          <div className="flex flex-wrap gap-2 border-t border-gray-200 dark:border-gray-700 pt-4">
+          <div className="flex flex-wrap gap-2 border-t border-line pt-5">
             {isLive ? (
               <>
                 <Button type="submit" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save'}</Button>
@@ -168,7 +164,7 @@ export default function PostEditorForm({ initial, isNew, isSaving, onSave, onCan
         </form>
 
         {showPreview && (
-          <div className="lg:sticky lg:top-4 h-fit bg-white/80 dark:bg-gray-800/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg p-4 sm:p-6">
+          <div className="h-fit lg:sticky lg:top-24">
             <PostPreview post={{ title: post.title, coverImage: post.coverImage, contentBlocks: post.contentBlocks, tags: post.tags }} />
           </div>
         )}

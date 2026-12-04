@@ -40,7 +40,7 @@ async function bootstrap() {
     });
 
     // Fallback to index.html for SPA routing
-    app.use('/admin/*', (req, res) => {
+    app.use('/admin', (req, res) => {
       res.sendFile(join(__dirname, '..', 'admin', 'dist', 'index.html'));
     });
   }
